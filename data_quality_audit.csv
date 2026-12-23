@@ -1,0 +1,22 @@
+issue,rows_before,rows_after_or_included,fix_or_definition
+Raw order rows,340249,340249,No source rows changed.
+Duplicate order rows removed,3702,0,Deduplicated on order_id after normalizing city and timestamp.
+Duplicate delivered rows removed,3477,0,Delivered duplicate copies removed by order_id.
+Duplicate refund rows removed,123,0,Refund duplicate copies removed by refund transaction ID.
+Duplicate cancelled rows removed,102,0,Cancelled duplicate copies removed by order_id.
+Distinct order IDs before cleaning,336547,336547,One canonical row retained per order_id.
+Rows with non-canonical city spelling,102359,0,Mapped all raw spellings to the four canonical cities.
+Distinct raw city spellings,13,4,Normalized spelling/case/whitespace and known aliases.
+UTC-stamped raw rows,102224,0,Converted UTC Z timestamps to IST; naive app timestamps interpreted as IST.
+Delivered order rows (raw),321328,317851,Remove delivered duplicate rows before test-order exclusion.
+Test rows removed (raw rows),917,0,Excluded test orders from all business metrics after deduplication.
+Distinct test orders after deduplication,900,0,"One row per test order_id, then excluded."
+Clean delivered orders,316981,316981,"Delivered, unique, non-test orders."
+Refund transaction rows,10128,10005,Deduplicate negative refund rows by transaction ID.
+Refund rows linked to any delivered order,10005,10005,Joined after stripping the -R suffix.
+Refund link customer/store mismatches,0,0,Validated refund links against original order customer and store.
+Refund rows linked to eligible delivered orders,10005,10005,Matched to non-test delivered orders.
+Cancelled order rows (raw),8793,8691,Deduplicate; cancelled orders are excluded from delivered-order metrics.
+Unique cancelled orders excluded,8691,0,Cancelled orders are not delivered and are excluded from business metrics.
+Store-night cost rows included,912,912,"All enabled stores for every launch-to-data-end date, including nights with zero orders."
+Store-nights with zero night orders,16,16,Fixed costs retained in contribution margin.

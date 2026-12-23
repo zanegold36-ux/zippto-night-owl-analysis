@@ -1,0 +1,10 @@
+{
+  "cleaned_delivered_orders": 316981,
+  "duplicate_rows_removed": 3702,
+  "raw_utc_rows": 102224,
+  "refund_linked_any": 10005,
+  "refund_unmatched": 0,
+  "night_store_cost_total_inr": 2097600.0,
+  "night_store_nights": 912,
+  "observed_end_ist": "2026-11-23"
+}

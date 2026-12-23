@@ -1,0 +1,6 @@
+week_number,week_label,forecast_night_orders,prediction_interval_95_low,prediction_interval_95_high,method
+1,Forecast week +1,3435.642857142857,3161.724940852186,3709.5607734335276,OLS linear trend on eight complete launch weeks; 95% prediction interval
+2,Forecast week +2,3384.035714285714,3090.5280785205887,3677.5433500508398,OLS linear trend on eight complete launch weeks; 95% prediction interval
+3,Forecast week +3,3332.428571428571,3017.0152218104445,3647.8419210466977,OLS linear trend on eight complete launch weeks; 95% prediction interval
+4,Forecast week +4,3280.8214285714284,2941.634796376553,3620.008060766304,OLS linear trend on eight complete launch weeks; 95% prediction interval
+4-week total,Four-week forecast total,13432.928571428569,12473.563900577274,14392.293242279864,OLS linear trend on eight complete launch weeks; 95% aggregate prediction interval

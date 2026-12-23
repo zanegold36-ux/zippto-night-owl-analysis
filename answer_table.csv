@@ -1,0 +1,92 @@
+question_number,question,answer,query
+1,How many delivered orders are there after cleaning (all 16 weeks)?,"316,981","SELECT COUNT(*) AS delivered_orders
+FROM cleaned_delivered_orders;"
+2,"What is net GMV by city since launch, ranked?","1. Bengaluru: INR 32,123,771.74
+2. Mumbai: INR 29,164,027.49
+3. Gurugram: INR 17,017,372.66
+4. Hyderabad: INR 16,815,852.52","WITH refund_by_order AS (
+    SELECT base_order_id, SUM(refund_gmv) AS refund_gmv
+    FROM linked_refunds GROUP BY base_order_id
+)
+SELECT o.city, SUM(o.gmv - COALESCE(r.refund_gmv, 0)) AS net_gmv
+FROM cleaned_delivered_orders o
+LEFT JOIN refund_by_order r ON r.base_order_id = o.order_id
+WHERE o.created_at_ist >= '2026-09-28 00:00:00'
+GROUP BY o.city
+ORDER BY net_gmv DESC;"
+3,What share of orders since launch are night orders?,16.89%,"SELECT 100.0 * SUM(CASE WHEN is_night = 1 THEN 1 ELSE 0 END) / COUNT(*) AS night_share_pct
+FROM cleaned_delivered_orders
+WHERE created_at_ist >= '2026-09-28 00:00:00';"
+4,What is average GMV order value for night and day orders since launch?,"Night: INR 475.08 (n=29,343); Day: INR 575.30 (n=144,383)","SELECT CASE WHEN is_night = 1 THEN 'Night' ELSE 'Day' END AS period,
+       AVG(gmv) AS average_order_value, COUNT(*) AS orders
+FROM cleaned_delivered_orders
+WHERE created_at_ist >= '2026-09-28 00:00:00'
+GROUP BY period
+ORDER BY CASE period WHEN 'Night' THEN 0 ELSE 1 END;"
+5,What is on-time delivery percentage for night and day since launch?,"Night: 80.31% (n=29,343); Day: 66.58% (n=144,383)","SELECT CASE WHEN is_night = 1 THEN 'Night' ELSE 'Day' END AS period,
+       100.0 * AVG(CASE WHEN delivered_minutes <= promised_minutes THEN 1.0 ELSE 0.0 END) AS on_time_pct,
+       COUNT(*) AS orders
+FROM cleaned_delivered_orders
+WHERE created_at_ist >= '2026-09-28 00:00:00'
+GROUP BY period
+ORDER BY CASE period WHEN 'Night' THEN 0 ELSE 1 END;"
+6,What is contribution margin per order for night and day since launch?,"Night: INR -25.62 (n=29,343); Day: INR 94.88 (n=144,383)","SELECT CASE WHEN is_night = 1 THEN 'Night' ELSE 'Day' END AS period,
+       (SUM(variable_margin) - CASE WHEN is_night = 1
+          THEN (SELECT SUM(cost_inr) FROM store_night_costs) ELSE 0 END) / COUNT(*) AS contribution_margin_per_order,
+       COUNT(*) AS orders
+FROM cleaned_delivered_orders
+WHERE created_at_ist >= '2026-09-28 00:00:00'
+GROUP BY period
+ORDER BY CASE period WHEN 'Night' THEN 0 ELSE 1 END;"
+7,Which city has the most negative contribution margin per night order?,Hyderabad: INR -56.49 per night order,"SELECT o.city,
+       (SUM(o.variable_margin) - COALESCE(c.store_cost_inr, 0)) / COUNT(*) AS night_margin_per_order,
+       COUNT(*) AS night_orders
+FROM cleaned_delivered_orders o
+LEFT JOIN (
+    SELECT city, SUM(cost_inr) AS store_cost_inr
+    FROM store_night_costs GROUP BY city
+) c ON c.city = o.city
+WHERE o.created_at_ist >= '2026-09-28 00:00:00' AND o.is_night = 1
+GROUP BY o.city
+ORDER BY night_margin_per_order ASC
+LIMIT 1;"
+8,What is the night repeat rate?,"85.72% (7,687/8,968 night customers)","WITH customer_nights AS (
+    SELECT customer_id, COUNT(*) AS night_orders
+    FROM cleaned_delivered_orders
+    WHERE created_at_ist >= '2026-09-28 00:00:00' AND is_night = 1
+    GROUP BY customer_id
+)
+SELECT 100.0 * SUM(CASE WHEN night_orders >= 2 THEN 1 ELSE 0 END) / COUNT(*) AS repeat_rate_pct,
+       COUNT(*) AS night_customers,
+       SUM(CASE WHEN night_orders >= 2 THEN 1 ELSE 0 END) AS repeat_customers
+FROM customer_nights;"
+9,What is refunded GMV as a percentage of GMV for night and day?,"Night: 2.72% (refunds INR 378,998.28 / GMV INR 13,940,154.26); Day: 1.81% (refunds INR 1,503,782.75 / GMV INR 83,063,651.18)","WITH refund_by_order AS (
+    SELECT base_order_id, SUM(refund_gmv) AS refund_gmv
+    FROM linked_refunds GROUP BY base_order_id
+)
+SELECT CASE WHEN o.is_night = 1 THEN 'Night' ELSE 'Day' END AS period,
+       100.0 * SUM(COALESCE(r.refund_gmv, 0)) / SUM(o.gmv) AS refund_rate_pct,
+       SUM(COALESCE(r.refund_gmv, 0)) AS refunded_gmv,
+       SUM(o.gmv) AS gmv
+FROM cleaned_delivered_orders o
+LEFT JOIN refund_by_order r ON r.base_order_id = o.order_id
+WHERE o.created_at_ist >= '2026-09-28 00:00:00'
+GROUP BY period
+ORDER BY CASE period WHEN 'Night' THEN 0 ELSE 1 END;"
+10,How many duplicate order rows were removed?,"3,702 duplicate rows","SELECT COUNT(*) - COUNT(DISTINCT order_id) AS duplicate_rows_removed
+FROM raw_orders;"
+11,How many raw rows have timestamps stamped in UTC?,"102,224 raw rows","SELECT SUM(raw_timestamp_utc) AS raw_utc_rows
+FROM raw_orders;"
+12,"How many night orders per assigned user in each experiment group, and what is the lift?",Free delivery 0.7467; control 0.6501 night orders/assigned user; lift +14.85%. Experiment effect and uncertainty are in experiment_metrics.csv.,"WITH night_orders AS (
+    SELECT customer_id, COUNT(*) AS night_order_count
+    FROM cleaned_delivered_orders
+    WHERE created_at_ist >= '2026-09-28 00:00:00' AND is_night = 1
+    GROUP BY customer_id
+)
+SELECT a.experiment_group, COUNT(*) AS assigned_users,
+       SUM(COALESCE(n.night_order_count, 0)) AS night_orders,
+       1.0 * SUM(COALESCE(n.night_order_count, 0)) / COUNT(*) AS night_orders_per_assigned_user
+FROM experiment_assignment a
+LEFT JOIN night_orders n ON n.customer_id = a.customer_id
+GROUP BY a.experiment_group
+ORDER BY a.experiment_group;"

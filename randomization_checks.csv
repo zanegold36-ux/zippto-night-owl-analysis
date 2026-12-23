@@ -1,0 +1,4 @@
+check,free_delivery,control,difference_or_test,p_value,interpretation
+Assignment size,21098,20902,196.0,,Near-even assigned-user counts; analyze by assigned group.
+Customer city distribution,,,2.4061572696258606,0.4924894781041237,Pearson chi-square test across canonical customer cities.
+Pre-launch delivered orders per assigned user,3.40757417764717,3.4141230504257964,-0.006548872778626258,0.8256813902954209,Welch test; SMD=-0.0021.

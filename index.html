@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090e19">
+    <meta name="description" content="Zippto Night Owl launch economics and experiment dashboard.">
+    <title>Zippto Night Owl · Analytics</title>
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <div class="ambient ambient-a" aria-hidden="true"></div>
+    <div class="ambient ambient-b" aria-hidden="true"></div>
+
+    <header class="topbar glass">
+      <a class="brand" href="#overview" aria-label="Zippto Night Owl home">
+        <span class="brand-mark">z</span>
+        <span class="brand-copy">
+          <strong>ZIPPTO</strong>
+          <small>NIGHT OWL <i>/</i> ANALYTICS</small>
+        </span>
+      </a>
+      <nav class="main-nav" aria-label="Dashboard sections">
+        <a class="nav-link active" href="#overview">Overview</a>
+        <a class="nav-link" href="#experiment">Experiment</a>
+        <a class="nav-link" href="#explorer">City &amp; orders</a>
+        <a class="nav-link" href="#ask">Ask the data</a>
+      </nav>
+      <div class="live-badge"><span class="live-dot"></span><span>00:00 — 04:00 IST</span></div>
+    </header>
+
+    <main>
+      <section class="hero glass" id="overview">
+        <div class="eyebrow"><span class="live-dot"></span> ZIPPTO · NIGHT OWL INTELLIGENCE</div>
+        <div class="hero-row">
+          <div>
+            <p class="hero-overline">8-WEEK LAUNCH READOUT</p>
+            <h1>The night shift.<br><span>By the numbers.</span></h1>
+            <p class="hero-copy">Are late-night orders making or losing money? Explore cleaned delivery economics, customer behavior, and the free-delivery experiment.</p>
+          </div>
+          <div class="hero-time"><span>MIDNIGHT</span><strong>TO 4 AM</strong><small>INDIA STANDARD TIME</small></div>
+        </div>
+        <div class="hero-foot">
+          <span>Decision dashboard</span>
+          <span id="dataStatus" class="data-status"><i></i> Loading prepared data…</span>
+        </div>
+      </section>
+
+      <div class="workspace">
+        <aside class="filters glass">
+          <div class="filter-heading">
+            <div>
+              <p class="eyebrow small">EXPLORE THE DATA</p>
+              <h2>Filters</h2>
+            </div>
+            <button class="reset-button" id="resetFilters" type="button">Reset</button>
+          </div>
+          <label class="filter-label" for="cityFilter">City <span>multi-select</span></label>
+          <select id="cityFilter" multiple size="4" aria-label="Filter by city"></select>
+          <label class="filter-label" for="bandFilter">Hour band <span>multi-select</span></label>
+          <select id="bandFilter" multiple size="4" aria-label="Filter by hour band"></select>
+          <label class="filter-label" for="weekFilter">Launch week <span>multi-select</span></label>
+          <select id="weekFilter" multiple size="7" aria-label="Filter by launch week"></select>
+          <label class="filter-label" for="groupFilter">Experiment group <span>multi-select</span></label>
+          <select id="groupFilter" multiple size="3" aria-label="Filter by experiment group"></select>
+          <div class="filter-note"><span>i</span> Night is 00:00–03:59 IST. The 04:00 hour is day.</div>
+        </aside>
+
+        <div class="content">
+          <section class="section-block">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow small">LAUNCH PERFORMANCE · FILTERED VIEW</p>
+                <h2>At a glance</h2>
+              </div>
+              <span class="scope-pill" id="scopeSummary">All cities · all weeks</span>
+            </div>
+            <div class="metric-grid" id="metrics">
+              <article class="metric-card"><span>Delivered orders</span><strong>—</strong><small>cleaned orders</small></article>
+              <article class="metric-card"><span>Gross GMV</span><strong>—</strong><small>INR</small></article>
+              <article class="metric-card"><span>Average order</span><strong>—</strong><small>INR AOV</small></article>
+              <article class="metric-card"><span>Margin / order</span><strong>—</strong><small>fully loaded · INR</small></article>
+              <article class="metric-card"><span>Repeat customers</span><strong>—</strong><small>within selected scope</small></article>
+              <article class="metric-card"><span>On-time</span><strong>—</strong><small>delivered within promise</small></article>
+            </div>
+          </section>
+
+          <section class="chart-grid">
+            <article class="panel glass">
+              <div class="panel-heading"><div><p class="eyebrow small">DEMAND MIX</p><h3>Orders by hour band</h3></div><span class="panel-tag">ORDERS</span></div>
+              <div class="chart" id="bandChart"></div>
+            </article>
+            <article class="panel glass">
+              <div class="panel-heading"><div><p class="eyebrow small">UNIT ECONOMICS</p><h3>Contribution margin</h3></div><span class="panel-tag">INR / ORDER</span></div>
+              <div class="chart" id="marginChart"></div>
+              <p class="chart-note">Night store costs are included, including enabled store-nights with zero orders.</p>
+            </article>
+          </section>
+
+          <section class="panel glass weekly-panel">
+            <div class="panel-heading">
+              <div><p class="eyebrow small">DEMAND OVER TIME</p><h3>Move through the launch weeks</h3></div>
+              <div class="play-controls"><span id="weekTitle">Launch week 01</span><button id="playWeeks" type="button" aria-label="Play weekly chart">▶</button></div>
+            </div>
+            <div class="chart weekly-chart" id="weeklyChart"></div>
+            <input id="weekSlider" type="range" min="1" max="8" value="1" aria-label="Select launch week">
+            <div class="slider-labels"><span>Week 01</span><span>Week 08</span></div>
+          </section>
+
+          <section class="section-block experiment-section" id="experiment">
+            <div class="section-heading">
+              <div><p class="eyebrow small">RANDOMIZED FREE-DELIVERY TEST</p><h2>More night orders. Lower margin.</h2></div>
+              <span class="scope-pill">Assigned-user analysis · launch cohort</span>
+            </div>
+            <div class="metric-grid experiment-metrics" id="experimentMetrics"></div>
+            <div class="panel glass">
+              <div class="panel-heading"><div><p class="eyebrow small">NOVELTY CHECK</p><h3>Weekly treatment lift</h3></div><span class="panel-tag">DESCRIPTIVE</span></div>
+              <div class="chart" id="liftChart"></div>
+              <p class="chart-note">Week 1 to week 8 movement may indicate novelty fade; eight weekly aggregates are not a separate causal test.</p>
+            </div>
+            <details class="panel glass detail-panel">
+              <summary>Effect sizes, uncertainty &amp; randomization checks</summary>
+              <div class="table-wrap" id="experimentTable"></div>
+              <div class="table-wrap" id="randomizationTable"></div>
+            </details>
+          </section>
+
+          <section class="section-block" id="explorer">
+            <div class="section-heading">
+              <div><p class="eyebrow small">CITY ECONOMICS · ORDER DETAIL</p><h2>Drill into the operation</h2></div>
+            </div>
+            <article class="panel glass">
+              <div class="panel-heading"><div><h3>City × hour-band performance</h3></div><span class="panel-tag">FILTERED</span></div>
+              <div class="table-wrap" id="cityTable"></div>
+            </article>
+            <details class="panel glass detail-panel">
+              <summary>Order-level drill-down</summary>
+              <div class="table-toolbar"><span id="orderCount">Latest matching orders</span><input id="orderSearch" type="search" placeholder="Search order, customer, city…" aria-label="Search order records"></div>
+              <div class="table-wrap order-table-wrap" id="orderTable"></div>
+            </details>
+          </section>
+
+          <section class="section-block bonus-section">
+            <div class="section-heading"><div><p class="eyebrow small">BONUS ANALYSIS</p><h2>Beyond the night shift</h2></div></div>
+            <div class="bonus-grid">
+              <article class="panel glass bonus-card"><p class="eyebrow small">DAYTIME HABIT</p><h3>Night users’ daytime orders</h3><div id="daytimeBonus"></div></article>
+              <article class="panel glass bonus-card"><p class="eyebrow small">4-WEEK OUTLOOK</p><h3>Night demand forecast</h3><div id="forecastBonus"></div></article>
+            </div>
+          </section>
+
+          <section class="section-block ask-section" id="ask">
+            <div class="section-heading"><div><p class="eyebrow small">LOCAL RULE-BASED ASSISTANT</p><h2>Ask the data</h2></div></div>
+            <div class="panel glass chat-panel">
+              <p class="chart-note">Questions stay in your browser. Supported topics: orders, night margin, AOV, repeat rate and forecast.</p>
+              <div class="chat-history" id="chatHistory"><div class="chat-hint">Try “What is night margin?” or “How many night orders?”</div></div>
+              <form id="chatForm"><input id="chatQuestion" type="text" placeholder="Ask about the selected data…" autocomplete="off"><button type="submit">Ask <span>↗</span></button></form>
+            </div>
+          </section>
+
+          <footer class="footer"><span>ZIPPTO · NIGHT OWL ANALYTICS</span><span>Cleaned delivered orders · IST-normalized</span></footer>
+        </div>
+      </div>
+    </main>
+    <script src="./app.js"></script>
+  </body>
+</html>

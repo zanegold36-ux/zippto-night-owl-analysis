@@ -1,0 +1,7 @@
+metric,treatment_free_delivery,control,difference_treatment_minus_control,ci_95_low,ci_95_high,p_value,unit,method
+Night conversion,0.21528106929566784,0.2117500717634676,0.0035309975322002363,-0.004307193715275033,0.011369188779675505,0.3772794577213896,share of assigned users,Two-proportion z-test; unpooled 95% CI
+Night orders per assigned user,0.74670584889563,0.6501291742416994,0.0965766746539306,0.06696001601422705,0.12619333329363416,1.6609750493178304e-10,orders / assigned user,Welch two-sample t-test on assigned-user outcomes
+Night AOV (gross GMV),475.53594071346953,474.54272205460296,0.9932186588665672,-4.125254359145735,6.270646502128649,0.7052456286427977,INR / night order,Customer-cluster bootstrap 95% CI and 1200-draw assignment permutation test
+Variable margin per assigned user,25.708060384870603,38.44217255764999,-12.734112172779387,-14.346891615063361,-11.121332730495412,7.309177029119135e-54,INR / assigned user,Welch two-sample t-test on assigned-user outcomes
+Fully loaded margin per assigned user,-27.67060534949444,-8.032658096659002,-19.63794725283544,-20.812629684199496,-18.46326482147138,6.73394752079556e-232,INR / assigned user,Welch two-sample t-test on assigned-user outcomes
+Variable margin per night order,34.42863133172527,59.130053042902354,-24.701421711177083,-25.82810659735454,-23.51290247819836,0.0008326394671107411,INR / night order,Customer-cluster bootstrap 95% CI and 1200-draw assignment permutation test
